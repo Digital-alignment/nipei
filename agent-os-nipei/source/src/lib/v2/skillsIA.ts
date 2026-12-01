@@ -3,14 +3,18 @@
 // public/internal) stays on the server. Never put Santuário data here: it would go stale; the skill calls the tools.
 // The official text lives here and is shown in Conexões with a copy button. Change the text → bump VERSAO.
 
-export const VERSAO_SKILLS = "v7 · 25/11/2026";
+export const VERSAO_SKILLS = "v8 · 01/12/2026";
 import type { NomeIcone } from "@/components/ds/Icone";
 
 /** texto = what the person pastes into an external AI app (BASE + passos); passos = what the Pinu itself follows when the
  *  person picks the shortcut (DS 10.11); curto, icone and dica = how the shortcut looks in the Pinu. */
 export type SkillIA = { id: string; nome: string; quando: string; passos: string; texto: string; soGestao?: boolean; curto: string; icone: NomeIcone; dica: string;
   /** Only from a page that already knows the context (the team page): not in the Pinu's general shortcut list. */
-  soPagina?: boolean };
+  soPagina?: boolean;
+  /** Only a Pinu shortcut: its job is covered by a broader skill for external apps (fewer overlapping triggers there). */
+  soPinu?: boolean;
+  /** Only for external apps: the Pinu already does it on its own (e.g. quick capture). */
+  soFora?: boolean };
 
 const BASE = `Use sempre as ferramentas da app Nipëi OS (conectada como app/conector); nunca responda sobre o Santuário Nipëihu de memória. Fale português do Brasil, a menos que a pessoa use outro idioma. Não mostre ids internos (task_…, fat_…). Mudanças que saem da plataforma ou mexem com outras pessoas voltam como rascunho: mostre o rascunho completo e só chame confirmar depois do sim da pessoa nesta conversa.`;
 
@@ -46,7 +50,7 @@ const SKILLS: Omit<SkillIA, "texto">[] = [
 4. Não guarde: material gerado por IA (apresentações, textos, resumos seus), opiniões sobre pessoas, senhas, dados de saúde ou documentos pessoais. Material gerado vai ao Acervo (adicionar_acervo), não ao Conhecimento.`,
   },
   {
-    id: "planejar", curto: "Planejar meu dia", icone: "tarefa", dica: "Planeje meu dia de hoje", nome: "Nipëi · Planejar meu dia",
+    id: "planejar", soPinu: true, curto: "Planejar meu dia", icone: "tarefa", dica: "Planeje meu dia de hoje", nome: "Nipëi · Planejar meu dia",
     quando: "Quando a pessoa pedir para planejar o dia, montar o foco de hoje, decidir o que fazer primeiro ou organizar a agenda do dia.",
     passos: `Passos:
 1. Chame minhas_tarefas e agenda (e google_agenda se a pessoa tiver Google conectado) para hoje e os próximos 7 dias.
@@ -55,7 +59,7 @@ const SKILLS: Omit<SkillIA, "texto">[] = [
 4. Responda curto: o plano do dia em até 3 linhas (o quê e por quê) e os compromissos com hora. Nada muda sem o sim da pessoa no cartão.`,
   },
   {
-    id: "amanha", curto: "Planejar amanhã", icone: "tarefa", dica: "Planeje meu dia de amanhã", nome: "Nipëi · Planejar amanhã",
+    id: "amanha", soPinu: true, curto: "Planejar amanhã", icone: "tarefa", dica: "Planeje meu dia de amanhã", nome: "Nipëi · Planejar amanhã",
     quando: "No fim do dia, quando a pessoa pedir para planejar amanhã, fechar o dia ou escolher o que fazer primeiro no dia seguinte.",
     passos: `Passos:
 1. Chame minhas_tarefas e agenda (e google_agenda se a pessoa tiver Google conectado) para amanhã e os próximos dias.
@@ -73,7 +77,7 @@ const SKILLS: Omit<SkillIA, "texto">[] = [
 4. Responda curto: a semana dia a dia (uma linha cada: tarefas e compromissos) e, em uma frase, o que você propõe mudar e por quê. Nada muda sem o sim da pessoa no cartão.`,
   },
   {
-    id: "prioridades", curto: "Ordenar prioridades", icone: "filtrar", dica: "Ordene minhas prioridades", nome: "Nipëi · Ordenar prioridades",
+    id: "prioridades", soPinu: true, curto: "Ordenar prioridades", icone: "filtrar", dica: "Ordene minhas prioridades", nome: "Nipëi · Ordenar prioridades",
     quando: "Quando a pessoa disser que tem muita coisa, pedir o que é mais importante, para priorizar ou ordenar suas tarefas.",
     passos: `Passos:
 1. Chame minhas_tarefas (todas); se ajudar, objetivos (os ativos dela).
@@ -107,12 +111,12 @@ const SKILLS: Omit<SkillIA, "texto">[] = [
   },
   {
     id: "dia", curto: "Meu dia", icone: "calendario", dica: "O que tenho hoje e nesta semana?", nome: "Nipëi · Meu dia",
-    quando: "Quando a pessoa perguntar o que tem para hoje, para a semana, o que está atrasado, o que fazer primeiro, ou pedir para organizar ou reprogramar suas tarefas.",
+    quando: "Quando a pessoa perguntar o que tem para hoje ou amanhã, o que está atrasado, o que é mais importante, o que fazer primeiro, ou pedir para planejar o dia, fechar o dia, priorizar ou montar o foco.",
     passos: `Passos:
-1. Chame minhas_tarefas e agenda (e google_agenda se a pessoa tiver Google conectado e falar de compromissos pessoais). Para a semana, olhe os próximos 7 dias.
-2. Responda curto: atrasadas · hoje · próximos dias · eventos, em listas de no máximo 5 itens cada, pelo título. Termine com as 3 coisas que ela deveria fazer primeiro e por quê (uma linha cada).
-3. Se pedir para reprogramar: proponha novas datas realistas (sem lotar um dia), uma a uma com mudar_prazo; datas relativas viram AAAA-MM-DD a partir de hoje.
-4. Pendências da equipe (pedidos para as equipes que ela coordena, fatos para revisar com conhecimento_pendente) só se ela coordenar ou pedir.`,
+1. Chame minhas_tarefas e agenda (e google_agenda se a pessoa tiver Google conectado) para hoje e os próximos 7 dias.
+2. Responda curto: atrasadas · hoje · próximos dias · eventos com hora, em listas de no máximo 5 itens cada, pelo título. Termine com as 3 coisas que ela deveria fazer primeiro e por quê (uma linha cada), nesta ordem de peso: atrasadas, prazo próximo, prioridade alta/urgente, alguém esperando (pedido ou comentário), ligação com um objetivo ativo.
+3. Só se a pessoa pedir para planejar, priorizar ou montar o foco: proponha definir_foco com essas até 3 tarefas (dia "amanha" se ela falar de amanhã ou do fim do dia), mudar_prioridade onde a prioridade atual não bate (no máximo 6) e mudar_prazo para atrasadas que não cabem (datas realistas, no máximo 5). Para equilibrar a semana inteira, use a skill Organizar minha semana.
+4. Pendências da equipe (pedidos para as equipes que ela coordena, fatos para revisar) só se ela coordenar ou pedir. Nada muda sem o sim da pessoa.`,
   },
   {
     id: "mensagens", curto: "Mensagem", icone: "mensagem", dica: "Para quem e o quê? Ex.: avisar o Jordão que a reunião mudou", nome: "Nipëi · Mensagens",
@@ -132,6 +136,33 @@ const SKILLS: Omit<SkillIA, "texto">[] = [
 3. Se não estiver na base, diga claramente que o Nipëi ainda não sabe e ofereça fazer um pedido à equipe certa (pedir_equipe). Não complete com conhecimento geral sobre povos indígenas ou sobre a região.`,
   },
   {
+    id: "anotar", soFora: true, curto: "Anotar", icone: "tarefa", dica: "Dite ou cole tudo o que precisa anotar", nome: "Nipëi · Anotar",
+    quando: "Quando a pessoa ditar ou colar vários itens de uma vez (uma lista, \"anota: …\", afazeres e compromissos numa mensagem, anotações soltas depois de uma conversa) para virarem tarefas ou compromissos.",
+    passos: `Passos:
+1. Separe a mensagem em itens: um por coisa a fazer ou compromisso, sem pular nenhum (máximo 15). Títulos curtos com verbo, com as palavras da pessoa, sem inventar detalhes.
+2. Coisa a fazer → criar_tarefa com a própria pessoa como responsável (ou quem ela nomear, conferindo com pessoas), prazo se ela disse o dia (datas relativas viram AAAA-MM-DD a partir de hoje; sem dia = sem prazo) e a equipe dela. Antes, se algo parecer já existir, confira com buscar_tarefas.
+3. Compromisso pessoal com dia (consulta, ligação marcada) → evento_google, se ela tiver Google conectado; senão criar_tarefa com prazo no dia e a hora no começo do título ("14:00 · Fisioterapia"). Evento da equipe ou da comunidade (reunião, mutirão, retiro) → criar_evento, com a hora no campo hora.
+4. Proponha todos nesta mesma resposta e diga numa frase quantos e de que tipo ("Anotei 6: 4 tarefas e 2 compromissos; confira e confirme"). Nada é criado sem o sim da pessoa.`,
+  },
+  {
+    id: "pedir", curto: "Pedir a uma equipe", icone: "enviar", dica: "O que você precisa? Ex.: consertar a bomba d'água", nome: "Nipëi · Pedir a uma equipe",
+    quando: "Quando a pessoa precisar que outra equipe faça algo, não souber quem faz, ou pedir para fazer um pedido, solicitar, encomendar ou avisar uma equipe de um problema.",
+    passos: `Passos:
+1. Descubra a equipe certa: quem_sabe com o assunto e equipe para ler o Sobre (o que decide, o que não faz, como pedir). Se duas equipes servirem, pergunte qual; se nenhuma, diga.
+2. Monte o pedido: título curto com verbo (o que precisa), descrição com o necessário para a equipe agir sem voltar a perguntar (onde, quanto, para quê, contato) e prazo só se a pessoa disser ou se houver uma data real (evento, retiro).
+3. Proponha pedir_equipe e mostre o pedido completo. Explique: vira tarefa da equipe sem responsável, a coordenação escolhe quem faz e a pessoa acompanha em Pedidos.
+4. Se o pedido for para alguém específico e não para a equipe, use criar_tarefa com essa pessoa ou a skill Mensagens.`,
+  },
+  {
+    id: "revisar", curto: "Revisar o Conhecimento", icone: "informacao", dica: "Mostre os fatos que esperam revisão", nome: "Nipëi · Revisar o Conhecimento",
+    quando: "Quando quem revisa o Conhecimento (gestão, coordenação ou referente) pedir os fatos pendentes, quiser revisar, confirmar ou descartar fatos, ou ver os alertas do Conhecimento.",
+    passos: `Passos:
+1. Chame conhecimento_pendente (com a equipe ou o tema, se a pessoa disser). Se não vier nada, diga que não há o que revisar.
+2. Mostre até 10 fatos por vez, numerados, cada um com a fonte e, se ajudar, o que buscar_conhecimento já tem confirmado sobre o mesmo assunto (para apontar repetido ou contradição).
+3. Para cada um, recomende confirmar ou descartar com o motivo em poucas palavras (repetido, contradiz um confirmado, opinião, dado pessoal, impreciso). Não reescreva fatos: o que precisar de correção, indique para corrigir na página do fato no Nipëi.
+4. Proponha revisar_fato só para os que a pessoa aprovar (ex.: "confirma 1 a 6, descarta 8"). Nada muda sem o sim dela.`,
+  },
+  {
     id: "financas", curto: "Finanças", icone: "planilha", dica: "Ex.: gastei 120 de gasolina para o retiro (ou anexe o recibo)", nome: "Nipëi · Finanças", soGestao: true,
     quando: "Quando alguém da gestão falar de gasto, despesa, entrada, recibo, comprovante, reembolso, saldo, orçamento ou resumo financeiro do Santuário.",
     passos: `Passos:
@@ -146,5 +177,8 @@ export const SKILLS_IA: SkillIA[] = SKILLS.map((x) => ({ ...x, texto: `${BASE}
 
 ${x.passos}` }));
 
+/** Skills shown in Conexões to paste into an external AI app (without the Pinu-only ones). */
+export const skillsParaApps = (gestao: boolean) => SKILLS_IA.filter((x) => (gestao || !x.soGestao) && !x.soPinu);
+
 /** The shortcuts this person sees in the Pinu (Finanças only for gestão), without the long texts (DS 10.11). */
-export const atalhosPinu = (gestao: boolean) => SKILLS_IA.filter((x) => (gestao || !x.soGestao) && !x.soPagina).map(({ id, curto, icone, dica }) => ({ id, curto, icone, dica }));
+export const atalhosPinu = (gestao: boolean) => SKILLS_IA.filter((x) => (gestao || !x.soGestao) && !x.soPagina && !x.soFora).map(({ id, curto, icone, dica }) => ({ id, curto, icone, dica }));

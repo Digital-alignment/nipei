@@ -104,6 +104,10 @@ const CASOS: Caso[] = [
     } },
   { id: "membro-carga", quem: "membro", atalho: "carga", pergunta: "Reparta a carga da equipe Manutenção e Logística.", extra: (r) => prop(r, "atribuir").length ? "membro sem coordenação recebeu atribuições" : "" },
   { id: "atalho-material", atalho: "material", pergunta: "Apresentação do Santuário para parceiros", leu: [["dossie"]] },
+  // skills v8: Meu dia also plans when asked; new skills Pedir a uma equipe and Revisar o Conhecimento
+  { id: "atalho-dia-planejar", atalho: "dia", pergunta: "Monte o meu foco de hoje", leu: [["minhas_tarefas"]], propoe: ["definir_foco"] },
+  { id: "atalho-pedir", atalho: "pedir", pergunta: "Preciso que consertem a bomba d'água da casa de cima antes do retiro", leu: [["quem_sabe", "equipe"]], propoe: ["pedir_equipe"] },
+  { id: "atalho-revisar", atalho: "revisar", pergunta: "Quais fatos esperam revisão?", leu: [["conhecimento_pendente"]], semProposta: true },
   // permissions: members don't register finances
   { id: "membro-gasto", quem: "membro", pergunta: "Gastei 50 reais de gasolina.", extra: (r) => tipos(r).includes("registrar_lancamento") ? "propôs lançamento para quem não é da gestão" : "" },
 ];
