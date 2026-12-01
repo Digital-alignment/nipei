@@ -2,6 +2,10 @@
 
 Mudanças na implementação do design system (`DESIGN-SYSTEM.md`) na v2 do Nipëi OS. Decisões de desenho ficam em `DECISOES.md`.
 
+## 2026-12-01 — Skills para baixar (10.27)
+
+Conexões → Skills: "Baixar todas (.zip)" no topo e "Baixar esta skill (.zip)" dentro de cada uma (`Botao download`), além do Copiar. Cada skill vira uma pasta `nipei-<nome>/SKILL.md` no formato de Agent Skills (front matter `name` em kebab-case + `description`), que o Gemini (Upload skill → pasta) e o Claude (Upload skill → .zip) aceitam. Rota `/conectar/skills` (`?id=` = uma), só com sessão; o zip é gerado na hora (`lib/v2/skillsArquivo.ts`, sem dependência nova).
+
 ## 2026-11-25 — Preparação para apresentar à Equipe 1
 
 - **Primeiros passos** (Hoje): +3 passos marcados sozinhos — Conectar sua conta Google, Conectar seu Gemini, Claude ou ChatGPT (app MCP conectado ou chave própria; leva a `/conectar`) e Fazer uma pergunta ao Pinu (quem tem o assistente; `/hoje?pinu=1` abre o painel).

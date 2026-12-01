@@ -1,5 +1,6 @@
 import Cartao from "@/components/ds/Cartao";
 import Icone from "@/components/ds/Icone";
+import Botao from "@/components/ds/Botao";
 import CopiarBotao from "./CopiarBotao";
 import { VERSAO_SKILLS, skillsParaApps } from "@/lib/v2/skillsIA";
 import type { Dict } from "@/lib/v2/i18n";
@@ -24,6 +25,7 @@ export default function SkillsIA({ t, gestao }: { t: Dict; gestao: boolean }) {
       </div>
       <p className="corpo text-t2">{c.skillsPorque}</p>
       <ul className="meta grid list-disc gap-1 pl-5 text-t2">{c.skillsComo.map((x) => <li key={x}>{x}</li>)}</ul>
+      <div><Botao href="/conectar/skills" download icone="baixar" variante="tonal" tamanho="M">{c.skillsBaixarTodas}</Botao></div>
       <div className="grid gap-2">
         {skillsParaApps(gestao).map((s) => (
           <details key={s.id} className="group rounded-interno bg-s2">
@@ -32,6 +34,7 @@ export default function SkillsIA({ t, gestao }: { t: Dict; gestao: boolean }) {
               <span className="min-w-0">{s.nome}<span className="meta line-clamp-2 block font-normal text-t2">{s.quando}</span></span>
             </summary>
             <div className="grid gap-3 px-3 pb-3 pt-1">
+              <div><Botao href={`/conectar/skills?id=${s.id}`} download icone="baixar" variante="fantasma" tamanho="P">{c.skillsBaixar}</Botao></div>
               {bloco(c.skillsNome, s.nome)}
               {bloco(c.skillsQuando, s.quando)}
               {bloco(c.skillsInstrucoes, s.texto, true)}
