@@ -6,7 +6,7 @@ import { EstadoVazio } from "@/components/ds/Estados";
 import { BarraProgresso } from "@/components/ds/Progresso";
 import CabecalhoPagina from "@/components/ds/CabecalhoPagina";
 import Cartao from "@/components/ds/Cartao";
-import { currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, projetosVisiveis, today } from "@/lib/v2/data";
+import { currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, projetosVisiveis, today, tarefasVisiveis } from "@/lib/v2/data";
 import { BADGE_RITMO, avanco, checkinPendente, ritmo, rotuloAvanco } from "@/lib/v2/objetivos";
 import { fmtDate, getT } from "@/lib/v2/i18n";
 
@@ -16,7 +16,7 @@ export default async function Objetivos({ searchParams }: { searchParams: Promis
   const { t, lang } = await getT();
   const me = (await currentUser())!;
   const hoje = today();
-  const equipes = getEquipes(), projetos = projetosVisiveis(me), tarefas = getTarefas(), pessoas = getPessoas();
+  const equipes = getEquipes(), projetos = projetosVisiveis(me), tarefas = tarefasVisiveis(me), pessoas = getPessoas();
   const fechados = q.vista === "fechados";
   const visivel = (projeto: string) => !projeto || projetos.some((p) => p.id === projeto);
   const todos = getObjetivos().filter((o) => visivel(o.projeto) && (fechados ? o.status !== "ativo" : o.status === "ativo"));

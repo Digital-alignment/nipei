@@ -17,7 +17,7 @@ import { BarraProgresso } from "@/components/ds/Progresso";
 import { EstadoVazio } from "@/components/ds/Estados";
 import { EQUIPES_DS, chaveEquipe } from "@/components/ds/equipes";
 import LinhaDoTempo, { deAtividade } from "@/components/ds/padroes/LinhaDoTempo";
-import { ANEXO_TIPOS, can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefaDetalhe, today, type Anexo, type Status } from "@/lib/v2/data";
+import { ANEXO_TIPOS, can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefaDetalhe, today, type Anexo, type Status, podeVerTarefa } from "@/lib/v2/data";
 import { parseAtividade } from "@/lib/tarefaNote";
 import { anexoLegivel, chaveAnexo, chaveTrecho, getFontes } from "@/lib/v2/conhecimento";
 import { emAndamento } from "@/lib/v2/trabalhos";
@@ -57,7 +57,7 @@ export default async function TarefaDetalhe({ params, searchParams }: { params: 
   const { t, lang } = await getT();
   const me = (await currentUser())!;
   const det = getTarefaDetalhe(id);
-  if (!det) notFound();
+  if (!det || !podeVerTarefa(me, det.tarefa)) notFound();
   const { tarefa, doc, anexos } = det;
   const pode = can.editTarefa(me, tarefa) || can.assumir(me, tarefa);
   const equipes = getEquipes(), pessoas = getPessoas();

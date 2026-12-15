@@ -17,7 +17,7 @@ import Selo from "@/components/ds/Selo";
 import { GrupoAvatares } from "@/components/ds/Avatar";
 import { GrupoTarefas } from "@/components/ds/padroes/LinhaTarefa";
 import { EQUIPES_DS, chaveEquipe } from "@/components/ds/equipes";
-import { can, currentUser, getEquipes, getPessoas, getTarefas, today, type Tarefa } from "@/lib/v2/data";
+import { can, currentUser, getEquipes, getPessoas, getTarefas, today, type Tarefa, visibilidadeTarefas } from "@/lib/v2/data";
 import { fmtDate, getT } from "@/lib/v2/i18n";
 import { ordenarAgora } from "@/lib/v2/ordem";
 import { MAX_FOCO, getFoco } from "@/lib/v2/foco";
@@ -44,7 +44,8 @@ export default async function Tarefas({ searchParams }: { searchParams: Promise<
   const dia = (n: number) => new Date(Date.parse(`${hoje}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   const mes = dia(-30);
 
-  const base = getTarefas().filter(visivel).filter((x) =>
+  const podeVer = visibilidadeTarefas(user);
+  const base = getTarefas().filter(visivel).filter(podeVer).filter((x) =>
     (quem === "minhas" ? minha(x) : quem === "equipe" ? !!x.equipe && (user.equipes.includes(x.equipe) || user.coordena.includes(x.equipe)) : true)
     && (!q.equipe || x.equipe === q.equipe)
     && (!q.q || sn(x.title).includes(sn(q.q))));

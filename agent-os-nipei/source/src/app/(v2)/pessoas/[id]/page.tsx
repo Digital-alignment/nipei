@@ -21,7 +21,7 @@ import PrazoRapido from "@/components/v2/PrazoRapido";
 import Notificar from "@/components/v2/Notificar";
 import { historico } from "@/lib/v2/notificar";
 import { signToken } from "@/lib/auth";
-import { can, currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, historicoPessoa, novidadesPara, projetosVisiveis, today, type Tarefa } from "@/lib/v2/data";
+import { can, currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, historicoPessoa, novidadesPara, projetosVisiveis, today, type Tarefa, tarefasVisiveis } from "@/lib/v2/data";
 import { getColetivo, getDiagnosticos, getRespostas, participa, progresso } from "@/lib/v2/diagnostico";
 import { ordenarAgora, type Selo } from "@/lib/v2/ordem";
 import { NIVEL_COR } from "@/lib/v2/participacao";
@@ -63,7 +63,7 @@ export default async function PessoaDetalhe({ params, searchParams }: { params: 
   const estudo = me.gestao ? getEstudo(p.id) : null;
 
   // tasks
-  const todas = getTarefas();
+  const todas = tarefasVisiveis(me);
   const minhas = todas.filter((x) => x.responsaveis.includes(p.id));
   const abertas = minhas.filter((x) => x.status !== "done");
   const ctx = { hoje, comNovidade: new Set(novidadesPara(me, 3, 50).map((x) => x.tarefaId)) };

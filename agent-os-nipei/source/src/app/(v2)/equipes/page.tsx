@@ -9,7 +9,7 @@ import Icone from "@/components/ds/Icone";
 
 import { Sparkline } from "@/components/ds/padroes/Tabela";
 import { noPrazoSemanas, tendencia } from "@/lib/v2/pedidos";
-import { currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, reconectarEm, today, type Equipe } from "@/lib/v2/data";
+import { currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, reconectarEm, today, type Equipe, tarefasVisiveis } from "@/lib/v2/data";
 import { getT } from "@/lib/v2/i18n";
 
 const menos = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
@@ -18,7 +18,7 @@ export default async function Equipes() {
   const { t } = await getT();
   const me = (await currentUser())!;
   const hoje = today();
-  const tarefas = getTarefas(), objetivos = getObjetivos(), pessoas = getPessoas();
+  const tarefas = tarefasVisiveis(me), objetivos = getObjetivos(), pessoas = getPessoas();
   const pessoa = (id: string) => pessoas.find((p) => p.id === id);
   const equipes = getEquipes();
   const minhas = equipes.filter((e) => me.coordena.includes(e.id) || (me.pessoa && e.membros.includes(me.pessoa.id)));

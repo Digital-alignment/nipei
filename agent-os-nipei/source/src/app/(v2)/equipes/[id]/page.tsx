@@ -23,7 +23,7 @@ import ContatosEquipe from "@/components/v2/ContatosEquipe";
 import { BadgeEstado } from "@/components/ds/Chip";
 import { pedidosNovos } from "@/lib/v2/pedidos";
 import { diaSemana, getPresenca, getProcedimentos, segunda } from "@/lib/v2/rotinas";
-import { SOBRE_SECOES } from "@/lib/v2/data";
+import { SOBRE_SECOES, tarefasVisiveis } from "@/lib/v2/data";
 import PrazoRapido from "@/components/v2/PrazoRapido";
 import LoteBarra, { LoteToggle } from "@/components/v2/LoteBarra";
 import { balancear } from "@/lib/v2/carga";
@@ -39,7 +39,7 @@ export default async function EquipeDetalhe({ params, searchParams }: { params: 
   const q = await searchParams;
   const { t, lang } = await getT();
   const me = (await currentUser())!;
-  const equipes = getEquipes(), pessoas = getPessoas(), todas = getTarefas();
+  const equipes = getEquipes(), pessoas = getPessoas(), todas = tarefasVisiveis(me);
   const e = equipes.find((x) => x.id === id);
   if (!e) notFound();
   if (e.contatos) return <ContatosEquipe e={e} pessoas={pessoas} gerir={can.gerirEquipe(me, id)} q={q} hoje={today()} t={t} lang={lang} />; // Pontes: contacts, not tasks

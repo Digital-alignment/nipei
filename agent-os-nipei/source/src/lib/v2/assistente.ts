@@ -26,7 +26,7 @@ import { custoFixo, getFixos, previsaoCaixa } from "./fixos";
 import { getNaturezas, montarDRE } from "./dre";
 import { contaPessoalNoPeriodo, resumoRecursos } from "./separacoes";
 import { compararAnual, getOrcamentoAnual } from "./orcamentoAnual";
-import { ACERVO_TIPOS, adicionarPassos, CATEGORIAS as CATEGORIAS_FIN, UNIDADES, aReembolsar, createAcervo, createLancamento, getContas, pessoasReembolso } from "./data";
+import { ACERVO_TIPOS, adicionarPassos, CATEGORIAS as CATEGORIAS_FIN, UNIDADES, aReembolsar, createAcervo, createLancamento, getContas, pessoasReembolso, podeVerTarefa, tarefasVisiveis, visibilidadeTarefas } from "./data";
 import { chaveLink } from "./acervoLinks";
 import { STATUS_RAW, anotarProjeto, can, registrarConversa, comentar, createEvento, getAcervo, createTarefa, getEquipes, getEventos, getLancamentos, getObjetivos, getPessoas, getProjetos, getTarefaDetalhe, getTarefas, mudarTarefa, progresso, today, updateTarefa, vault, type Me, type Status, type Tarefa, podeVerProjeto, projetosVisiveis } from "./data";
 
@@ -123,7 +123,9 @@ function acharPessoa(q: string) {
 const acharEquipe = (q: string) => { if (!n(q)) return undefined; const num = n(q).match(/^equipe\s*_?(\d+)$/)?.[1]; return getEquipes().find((e) => e.id === q || (!!num && e.id === `equipe_${num}`) || n(e.nome).includes(n(q))); };
 const dm = (iso: string) => (ISO.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : iso);
 const acharProjeto = (q: string) => (n(q) ? getProjetos().find((p) => p.id === q || n(p.nome).includes(n(q))) : undefined);
-const abertasDe = (f: (t: Tarefa) => boolean) => getTarefas().filter((t) => t.status !== "done" && f(t));
+// the tasks the person talking may see ("todo menos gestão"); set at the start of each reading tool call
+let verTarefa: (t: Tarefa) => boolean = () => true;
+const abertasDe = (f: (t: Tarefa) => boolean) => getTarefas().filter((t) => t.status !== "done" && verTarefa(t) && f(t));
 const contagem = (ts: Tarefa[], hoje = today()) => ({ abertas: ts.length, atrasadas: ts.filter((t) => t.prazo && t.prazo < hoje).length, sem_responsavel: ts.filter((t) => !t.responsaveis.length).length });
 
 // ---------------------------------------------------------------- page context
@@ -134,7 +136,7 @@ export function contextoPagina(me: Me, pagina: string): string {
   const p = rota.split("/").filter(Boolean);
   const hoje = today();
   if (p[0] === "tarefas" && p[1] && p[1] !== "nova") {
-    const t = getTarefas().find((x) => x.id === p[1]);
+    const t = getTarefas().find((x) => x.id === p[1] && podeVerTarefa(me, x));
     // a task born from an e-mail (DS 10.29): the Pinu reads that e-mail by id and answers in the same thread
     if (t) return `Página da tarefa ${JSON.stringify(curta(t))}. "Esta tarefa" = ${t.id}.${t.emailId ? ` Ela veio do e-mail de id ${t.emailId}: para ler use gmail_ler com esse id; para responder, gmail_enviar com responder_a = esse id (rascunho, a menos que a pessoa peça para enviar). Nunca mostre o id.` : ""}`;
   }
@@ -271,6 +273,8 @@ const PROPOSTAS = new Set(["adicionar_passos", "definir_foco", "criar_tarefa", "
 
 /** Runs a reading tool. */
 function ler(me: Me, nome: string, a: Record<string, unknown>): unknown {
+  verTarefa = visibilidadeTarefas(me);
+  const getTarefas = () => tarefasVisiveis(me); // shadows the import: every list read here is what this person may see
   const hoje = today();
   const pessoas = getPessoas(), equipes = getEquipes();
   if (nome === "gmail_buscar" || nome === "gmail_ler") {
@@ -308,7 +312,7 @@ function ler(me: Me, nome: string, a: Record<string, unknown>): unknown {
   }
   if (nome === "ver_tarefa") {
     const d = getTarefaDetalhe(s(a.id));
-    if (!d) return { erro: "tarefa não encontrada" };
+    if (!d || !podeVerTarefa(me, d.tarefa)) return { erro: "tarefa não encontrada" };
     return { ...curta(d.tarefa, pessoas, equipes), projeto: d.tarefa.projeto || null, descricao: d.doc.descricao.slice(0, 2000), checklist: d.doc.checklist.map((c) => `${c.feito ? "[x]" : "[ ]"} ${c.texto}`), atividade: d.doc.atividade.slice(0, 10) };
   }
   if (nome === "agenda") {
@@ -645,7 +649,7 @@ export function validar(me: Me, nome: string, a: Record<string, unknown>): AcaoP
     if (!item) return { erro: "item não encontrado na memória" };
     return { tipo: "esquecer", id: item.id, resumo: "Esquecer", detalhe: item.texto };
   }
-  const t = getTarefas().find((x) => x.id === s(a.id));
+  const t = getTarefas().find((x) => x.id === s(a.id) && podeVerTarefa(me, x));
   if (!t) return { erro: "tarefa não encontrada: use buscar_tarefas para achar o id" };
   if (!can.editTarefa(me, t)) return { erro: "sem permissão para mudar essa tarefa" };
   if (nome === "mudar_status") {

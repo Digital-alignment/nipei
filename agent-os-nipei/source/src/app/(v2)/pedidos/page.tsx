@@ -6,7 +6,7 @@ import { EstadoVazio } from "@/components/ds/Estados";
 import Selo from "@/components/ds/Selo";
 import { EQUIPES_DS, chaveEquipe } from "@/components/ds/equipes";
 import { ToastAoAbrir } from "@/components/ds/Toast";
-import { currentUser, estadoPedido, getEquipes, getPessoas, getTarefas, today, type Tarefa } from "@/lib/v2/data";
+import { currentUser, estadoPedido, getEquipes, getPessoas, getTarefas, today, type Tarefa, tarefasVisiveis } from "@/lib/v2/data";
 import { pedidosNovos } from "@/lib/v2/pedidos";
 import { fmtDate, getT } from "@/lib/v2/i18n";
 
@@ -16,7 +16,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
   const { t, lang } = await getT();
   const me = (await currentUser())!;
   const hoje = today();
-  const equipes = getEquipes(), pessoas = getPessoas(), tarefas = getTarefas();
+  const equipes = getEquipes(), pessoas = getPessoas(), tarefas = tarefasVisiveis(me);
   const minhasEq = equipes.filter((e) => !e.contatos && (me.gestao ? me.coordena.includes(e.id) || e.gestao : me.coordena.includes(e.id)));
   const paraMim = minhasEq.flatMap((e) => pedidosNovos(tarefas, e.id));
   const meus = me.pessoa ? tarefas.filter((x) => x.pedidoPor === me.pessoa!.id).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).slice(0, 30) : [];

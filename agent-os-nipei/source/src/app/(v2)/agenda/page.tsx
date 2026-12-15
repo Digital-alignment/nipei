@@ -18,7 +18,7 @@ import MenuAcoes from "@/components/ds/MenuAcoes";
 import { GrupoTarefas } from "@/components/ds/padroes/LinhaTarefa";
 import { EQUIPES_DS, chaveEquipe } from "@/components/ds/equipes";
 import { signToken } from "@/lib/auth";
-import { can, currentUser, getEquipes, getEventos, getPessoas, getTarefas, linkEvento, novidadesPara, reunioesFixas, today, type Evento, type Tarefa } from "@/lib/v2/data";
+import { can, currentUser, getEquipes, getEventos, getPessoas, getTarefas, linkEvento, novidadesPara, reunioesFixas, today, type Evento, type Tarefa, visibilidadeTarefas } from "@/lib/v2/data";
 import { ordenarAgora, type Selo as SeloOrdem } from "@/lib/v2/ordem";
 import { fmtDate, getT, type Lang } from "@/lib/v2/i18n";
 import { loteAction } from "../actions";
@@ -75,7 +75,8 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
 
   const visivel = (x: Tarefa) => quem === "minhas" ? !!me && x.responsaveis.includes(me.id)
     : quem === "equipe" ? user.equipes.includes(x.equipe) : !equipe || x.equipe === equipe;
-  const abertas = getTarefas().filter((x) => x.status !== "done" && visivel(x));
+  const podeVer = visibilidadeTarefas(user);
+  const abertas = getTarefas().filter((x) => x.status !== "done" && visivel(x) && podeVer(x));
   const comPrazo = abertas.filter((x) => x.prazo);
   const semPrazo = abertas.filter((x) => !x.prazo);
   // fixed team meetings (DS 10.16) are computed, not stored: a window around today is enough for every view

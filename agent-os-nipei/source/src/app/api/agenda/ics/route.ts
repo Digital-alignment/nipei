@@ -1,5 +1,5 @@
 import { verifyToken } from "@/lib/auth";
-import { getEquipes, getEventos, getTarefas } from "@/lib/v2/data";
+import { getEquipes, getEventos, getTarefas, meDaPessoa, visibilidadeTarefas } from "@/lib/v2/data";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,12 @@ function fold(line: string) {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  if (!verifyToken(url.searchParams.get("token") ?? undefined, "ics")) return new Response("Não autorizado", { status: 401 });
+  const sub = verifyToken(url.searchParams.get("token") ?? undefined, "ics");
+  if (!sub) return new Response("Não autorizado", { status: 401 });
+  // the feed shows what its owner may see ("todo menos gestão"); a person no longer able to log in gets nothing
+  const dono = meDaPessoa(sub);
+  if (!dono) return new Response("Não autorizado", { status: 401 });
+  const podeVer = visibilidadeTarefas(dono);
   const equipe = url.searchParams.get("equipe");
   const equipes = getEquipes();
   const nome = (id: string) => equipes.find((e) => e.id === id)?.nome ?? "";
@@ -41,7 +46,7 @@ export async function GET(req: Request) {
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nipei OS//Agenda//PT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${esc(equipe ? `Nipëi · ${nome(equipe)}` : "Nipëi")}`, "X-WR-TIMEZONE:America/Bahia",
     ...getTarefas()
-      .filter((t) => t.prazo && t.status !== "done" && (!equipe || t.equipe === equipe))
+      .filter((t) => t.prazo && t.status !== "done" && (!equipe || t.equipe === equipe) && podeVer(t))
       .flatMap((t) => ev(t.id, t.prazo, t.prazo, `☐ ${t.title}`, [nome(t.equipe), t.responsible, `${origin}/hoje`].filter(Boolean).join("\n"))),
     // Only events with a full date; month-only ones ("2027-01") would land on a wrong day.
     ...getEventos()

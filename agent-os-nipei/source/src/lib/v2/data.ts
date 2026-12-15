@@ -638,6 +638,24 @@ export const podeVerProjeto = (me: Me, p: Projeto) =>
   !p.privado || me.gestao || p.equipes.some((e) => me.equipes.includes(e) || me.coordena.includes(e)) || (!!me.pessoa && p.lider === me.pessoa.id);
 export const projetosVisiveis = (me: Me) => getProjetos().filter((p) => podeVerProjeto(me, p));
 
+/** Who sees a task ("todo menos gestão", 15/12/2026): gestão sees everything; everyone else sees every team's tasks
+ *  except those of a gestão team (Equipe 1) and of a private project they can't see — unless the task is theirs
+ *  (responsible or who asked). Build once per request with `visibilidadeTarefas(me)` when filtering a list. */
+export function visibilidadeTarefas(me: Me) {
+  if (me.gestao) return (_t: Tarefa) => true;
+  const gestaoIds = new Set(getEquipes().filter((e) => e.gestao).map((e) => e.id));
+  const projetos = new Map(getProjetos().map((p) => [p.id, p]));
+  const eu = me.pessoa?.id ?? "";
+  return (t: Tarefa) => {
+    if (eu && (t.responsaveis.includes(eu) || t.pedidoPor === eu)) return true;
+    if (gestaoIds.has(t.equipe)) return false;
+    const pr = t.projeto ? projetos.get(t.projeto) : undefined;
+    return !pr || podeVerProjeto(me, pr);
+  };
+}
+export const podeVerTarefa = (me: Me, t: Tarefa) => visibilidadeTarefas(me)(t);
+export const tarefasVisiveis = (me: Me) => { const ver = visibilidadeTarefas(me); return getTarefas().filter(ver); };
+
 export function salvarProjeto(input: { id?: string; nome: string; descricao: string; equipes: string[]; status: Projeto["status"]; lider: string; inicio: string; fim: string; privado: boolean; sobre: Projeto["sobre"] }, quem: string) {
   const sobre = PROJETO_SOBRE.filter(([k]) => input.sobre[k].trim()).map(([k, titulo]) => `## ${titulo}\n${input.sobre[k].trim()}\n`).join("\n");
   const fm: Record<string, FmValue> = { nome: input.nome, equipes: input.equipes, status: input.status, lider: input.lider, inicio: input.inicio, fim: input.fim, privado: input.privado, updated_at: new Date().toISOString() };

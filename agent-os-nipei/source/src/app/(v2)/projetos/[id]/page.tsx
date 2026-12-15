@@ -21,7 +21,7 @@ import Cartao from "@/components/ds/Cartao";
 import { BadgeEstado } from "@/components/ds/Chip";
 import SecaoRecolhivel from "@/components/ds/SecaoRecolhivel";
 import { BADGE_RITMO, avanco, ritmo, rotuloAvanco } from "@/lib/v2/objetivos";
-import { LIMITE_ATUALIZACAO, PROJETO_SOBRE, podeVerProjeto, can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefas, novidadesPara, today, type Tarefa, responsaveisPara } from "@/lib/v2/data";
+import { LIMITE_ATUALIZACAO, PROJETO_SOBRE, podeVerProjeto, can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefas, novidadesPara, today, type Tarefa, responsaveisPara, tarefasVisiveis } from "@/lib/v2/data";
 import { ordenarAgora, ordenarProximas, ordenarSemData, type Selo } from "@/lib/v2/ordem";
 import { getDiagnosticos } from "@/lib/v2/diagnostico";
 import { fmtDate, getT } from "@/lib/v2/i18n";
@@ -39,7 +39,7 @@ export default async function ProjetoDetalhe({ params, searchParams }: { params:
   if (!p || !podeVerProjeto(me, p)) notFound();
   const sabemos = filtrarConfirmados({ projeto: p.id, me });
   const hoje = today();
-  const equipes = getEquipes(), pessoas = getPessoas(), todas = getTarefas();
+  const equipes = getEquipes(), pessoas = getPessoas(), todas = tarefasVisiveis(me);
   const gerir = me.gestao || p.equipes.some((e) => me.coordena.includes(e));
   const editar = gerir || (!!me.pessoa && p.lider === me.pessoa.id); // DS 10.21: the lead edits the project too
   const lider = getPessoas().find((x) => x.id === p.lider);

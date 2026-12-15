@@ -10,7 +10,7 @@ import LinhaDoTempo from "@/components/ds/padroes/LinhaDoTempo";
 import BotaoEnviar from "@/components/v2/BotaoEnviar";
 import { TaskRow } from "@/components/v2/ui";
 import { checkinObjetivoAction, fecharObjetivoAction } from "../../actions";
-import { currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, projetosVisiveis, today } from "@/lib/v2/data";
+import { currentUser, getEquipes, getObjetivos, getPessoas, getTarefas, projetosVisiveis, today, tarefasVisiveis } from "@/lib/v2/data";
 import { BADGE_RITMO, avanco, ritmo, rotuloAvanco } from "@/lib/v2/objetivos";
 import { fmtDate, getT } from "@/lib/v2/i18n";
 
@@ -22,7 +22,7 @@ export default async function ObjetivoDetalhe({ params }: { params: Promise<{ id
   const o = getObjetivos().find((x) => x.id === id);
   const projetos = projetosVisiveis(me);
   if (!o || (o.projeto && !projetos.some((p) => p.id === o.projeto))) notFound();
-  const hoje = today(), tarefas = getTarefas(), pessoas = getPessoas(), equipes = getEquipes();
+  const hoje = today(), tarefas = tarefasVisiveis(me), pessoas = getPessoas(), equipes = getEquipes();
   const r = ritmo(o, tarefas, hoje), a = avanco(o, tarefas), resp = pessoas.find((p) => p.id === o.responsavel);
   const projeto = projetos.find((p) => p.id === o.projeto);
   const podeCheckin = o.status === "ativo" && (me.gestao || (!!me.pessoa && o.responsavel === me.pessoa.id));

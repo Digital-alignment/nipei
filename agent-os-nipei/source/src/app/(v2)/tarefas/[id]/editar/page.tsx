@@ -5,7 +5,7 @@ import NovaTarefaForm from "@/components/v2/NovaTarefaForm";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefas, podeVerProjeto } from "@/lib/v2/data";
+import { can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefas, podeVerProjeto, podeVerTarefa } from "@/lib/v2/data";
 import { getT } from "@/lib/v2/i18n";
 
 
@@ -15,7 +15,7 @@ export default async function EditarTarefa({ params, searchParams }: { params: P
   const { t } = await getT();
   const me = (await currentUser())!;
   const tarefa = getTarefas().find((x) => x.id === id);
-  if (!tarefa) notFound();
+  if (!tarefa || !podeVerTarefa(me, tarefa)) notFound();
   // Back to where the task was opened from (same-origin path only).
   const ref = (await headers()).get("referer");
   const refPath = ref ? new URL(ref).pathname + new URL(ref).search : "";
