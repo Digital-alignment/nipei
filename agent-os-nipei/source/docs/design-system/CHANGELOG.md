@@ -2,6 +2,10 @@
 
 Mudanças na implementação do design system (`DESIGN-SYSTEM.md`) na v2 do Nipëi OS. Decisões de desenho ficam em `DECISOES.md`.
 
+## 2026-12-15 — Hoje: serviço com problema (só admin, 10.5.1)
+
+Logo abaixo da saudação, para quem está em `NIPEI_ADMINS`, um `Aviso estado="erro"` com cada verificação da Saúde em erro (nome, resumo e "desde"), a explicação de que só o admin vê e some sozinho, e "Abrir Saúde" (`/controle?m=saude`). Antes o único alerta ia pelo WhatsApp do Nipëi — que não chega quando o WhatsApp é o que caiu (27/11). Dados: `problemas.json` gravado por `vigiarSaude` a cada 10 min (`problemasAtuais()` em `lib/v2/alertas.ts`), mantendo o "desde" enquanto o erro continua.
+
 ## 2026-12-15 — Pinu: ajuda da plataforma, reunião fixa e Missão sem erro
 
 Sem mudança visual. O Pinu e os apps de IA ganharam a ferramenta `como_usar` (`lib/v2/ajudaNipei.ts`: um texto curto por tela — entrar, perfil, conexões, Hoje/Radar, registro do que foi feito, tarefas, agenda, equipes, projetos, Conhecimento, Acervo, Pinu/WhatsApp, Finanças — escolhido pelas palavras da pergunta), porque perguntas como "onde fica registrado o que fiz hoje?" ficavam sem resposta. A ferramenta `equipe` passou a dizer a reunião fixa (ou que não há). `missao_semana` sem missão ativa responde normalmente em vez de erro. Set de teste: 39/39.

@@ -22,6 +22,8 @@ import { getConexoes } from "@/lib/v2/conexoes";
 import { eventosGoogle, type EventoGoogle } from "@/lib/v2/google";
 import Campo from "@/components/ds/Campo";
 import Aviso from "@/components/ds/Aviso";
+import { ehAdmin } from "@/lib/v2/admin";
+import { problemasAtuais } from "@/lib/v2/alertas";
 import { BotaoIcone } from "@/components/ds/Botao";
 import BotaoEnviar from "@/components/v2/BotaoEnviar";
 import { createTarefaAction, dispensarBoasVindasAction, focoAction, prazoRapidoAction, presencaAction, tarefaConhecimentoAction } from "../actions";
@@ -345,6 +347,17 @@ export default async function Hoje({ searchParams }: { searchParams: Promise<{ d
               </h1>
               <p className="meta text-t3 first-letter:uppercase md:hidden">{data}</p>
             </div>
+          );
+        })()}
+        {/* admin only: a service down (DS 10.5.1). The WhatsApp alert can't arrive when the WhatsApp is what's down */}
+        {ehAdmin(user) && (() => {
+          const ps = problemasAtuais();
+          if (!ps.length) return null;
+          const hora = (iso: string) => new Date(iso).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Bahia" });
+          return (
+            <Aviso estado="erro" titulo={(ps.length === 1 ? t.hj.servicoCaiu : t.hj.servicosCairam).replace("{n}", String(ps.length))}
+              mensagem={<div className="grid gap-1"><ul className="grid gap-0.5">{ps.map((p) => <li key={p.id}><b className="text-t1">{p.nome}</b>: {p.resumo} <span className="meta text-t3">· {t.hj.servicoDesde} {hora(p.desde)}</span></li>)}</ul><p className="meta text-t3">{t.hj.servicoExplica}</p></div>}
+              acoes={<Botao href="/controle?m=saude" icone="atencao" variante="tonal" tamanho="M" iconeDireita="avancar">{t.hj.servicoAbrirSaude}</Botao>} />
           );
         })()}
         {/* the day in one line: only the parts that are not zero */}

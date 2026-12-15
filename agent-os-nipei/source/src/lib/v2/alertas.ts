@@ -27,6 +27,10 @@ export async function avisarAdmins(texto: string) {
   return ok;
 }
 
+export type Problema = { id: string; nome: string; resumo: string; desde: string };
+/** Checks in "erro" at the last health round (every 10 min), with when each one started. */
+export const problemasAtuais = () => lerJson<Problema[]>("problemas.json", []);
+
 let rodando = false, ultimaVolta = 0;
 export function vigiarSaude() {
   if (rodando || Date.now() - ultimaVolta < 10 * 60_000 || !process.env.NIPEI_ADMINS) return;
@@ -36,6 +40,10 @@ export function vigiarSaude() {
     const antes = lerJson<Record<string, Estado>>("estados.json", {});
     const agora = Object.fromEntries(dados.map((d) => [d.id, d.estado])) as Record<string, Estado>;
     gravar("estados.json", agora);
+    // what is down right now, for the admin's banner in Hoje (the WhatsApp alert can't reach anyone when the WhatsApp is what's down)
+    const antigos = problemasAtuais();
+    gravar("problemas.json", dados.filter((d) => d.estado === "erro").map((d) => ({ id: d.id, nome: d.nome, resumo: d.resumo,
+      desde: antigos.find((x) => x.id === d.id)?.desde ?? new Date().toISOString() })));
     if (!alertasLigados()) return;
     const caiu = dados.filter((d) => d.estado === "erro" && antes[d.id] !== "erro");
     const voltou = dados.filter((d) => antes[d.id] === "erro" && d.estado !== "erro");
