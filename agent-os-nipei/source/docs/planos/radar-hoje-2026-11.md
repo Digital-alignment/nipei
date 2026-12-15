@@ -2,6 +2,8 @@
 
 Estado (24/11/2026): **fases 1 e 2 feitas e em produção**; da fase 3, a medição (Painel → Radar); da fase 4, canal/origem, resposta no fio do e-mail (enviar conclui a tarefa) e propostas confirmadas no próprio cartão. Rotas a partir de `agent-os-nipei/source/`.
 
+**Decisão 15/12/2026 (dados de nov–dez):** 60 aberturas, 16 concluídas, 5 adiadas e 48 fechamentos, quase todos com 0 ações e 3 a 11 cartões "sem mexer"; Hermes teve 2 entregas, 0 fatos a revisar e quase nenhum pedido sem dono. A fase 3 (mais tipos de cartão) fica em pausa: alongaria o Radar sem trazer o que resolver. Primeiro medir até onde as pessoas vão: desde 15/12 o evento "fechou" diz "vistos V de T" e o Painel → Radar mostra a média vista, quem chega ao fim e quem fecha depois de 1–2 cartões. Rever em ~2 semanas: se fecham cedo → menos cartões (ex.: 5); se passam tudo sem agir → ações mais visíveis.
+
 **Pendente** (decidir com os dados do Painel → Radar depois de alguns dias de uso):
 - Fase 3: cartões de evento/reunião, pedido à minha equipe, entrega do Hermes pronta, comentário esperando você e fatos a revisar; filtro no topo com mais de ~10 cartões.
 - Fase 4: sugestões por IA sob demanda (só se as regras derem sugestões ruins); deslizar para cima = concluir.

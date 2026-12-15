@@ -29,6 +29,9 @@ export default function Radar({ q }: ModuloProps) {
   const fechadas = evs.filter((e) => e.acao === "fechou").map((e) => (e.extra.match(/\d+/g) ?? []).map(Number));
   const soma = (i: number) => fechadas.reduce((n, x) => n + (x[i] ?? 0), 0);
   const pessoas = [...new Set(evs.map((e) => e.pessoa))];
+  // since 15/12/2026 each "fechou" also says how far the person went ("vistos V de T"): swipe or close early?
+  const comVistos = fechadas.filter((x) => x.length >= 5 && x[4] > 0);
+  const media = (f: (x: number[]) => number) => comVistos.length ? Math.round(comVistos.reduce((n, x) => n + f(x), 0) / comVistos.length * 100) : 0;
 
   return (
     <div className="grid gap-6">
@@ -44,6 +47,9 @@ export default function Radar({ q }: ModuloProps) {
               <Cartao key={rot} variante="kpi"><span className="meta text-t2">{rot}</span><span className="font-display text-2xl font-extralight leading-none tabular-nums">{v}</span></Cartao>
             ))}
           </div>
+          {comVistos.length > 0 && (
+            <p className="corpo text-t2">Até onde vão (desde 15/12, {comVistos.length} {comVistos.length === 1 ? "passada" : "passadas"}): em média viram {media((x) => x[3] / x[4])}% dos cartões; {media((x) => (x[3] >= x[4] ? 1 : 0))}% chegaram ao fim e {media((x) => (x[3] <= 2 ? 1 : 0))}% fecharam depois de ver só 1 ou 2.</p>
+          )}
           {fechadas.length > 0 && (
             <p className="corpo text-t2">Em {fechadas.length} {fechadas.length === 1 ? "passada" : "passadas"} até o fim: {soma(0)} concluídas, {soma(1)} adiadas e {soma(2)} cartões sem mexer. Adiamentos: {adiou}.</p>
           )}

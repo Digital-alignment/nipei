@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useRef, useCallback, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { checklistAction, focoAction, prazoRapidoAction, setStatusAction } from "@/app/(v2)/actions";
@@ -85,6 +85,9 @@ export default function Radar({ cartoes, feitasHoje, semana, datas, fmt, pinu, f
   const [oculto, setOculto] = useState(false);
   const [lista, setLista] = useState<CartaoRadar[]>([]);
   const [atual, setAtual] = useState(0);
+  // the furthest card reached in this pass (the panel asks: do people swipe, or close after the first cards?)
+  const maisLonge = useRef(0);
+  useEffect(() => { maisLonge.current = Math.max(maisLonge.current, atual); }, [atual]);
   const [estado, setEstado] = useState<Record<string, Estado>>({});
   const [adiando, setAdiando] = useState(false);
   const [hermes, setHermes] = useState<Record<string, EstadoTrabalho>>({});
@@ -108,10 +111,11 @@ export default function Radar({ cartoes, feitasHoje, semana, datas, fmt, pinu, f
   };
 
   const abrir = () => {
-    ev("abriu", `${cartoes.length} cartoes`); setLista(cartoes); setEstado({}); setHermes({}); setAtual(0); setAdiando(false); setOculto(false); setAberto(true); };
+    ev("abriu", `${cartoes.length} cartoes`); setLista(cartoes); setEstado({}); setHermes({}); setAtual(0); maisLonge.current = 0; setAdiando(false); setOculto(false); setAberto(true); };
   const fechar = () => {
     const feitos = lista.filter((c) => estado[c.id]?.feito).length, adiadosN = lista.filter((c) => estado[c.id]?.para && !estado[c.id]?.feito).length;
-    ev("fechou", `${feitos} concluidas · ${adiadosN} adiadas · ${lista.length - feitos - adiadosN} sem mexer`);
+    const vistos = Math.min(maisLonge.current + 1, lista.length);
+    ev("fechou", `${feitos} concluidas · ${adiadosN} adiadas · ${lista.length - feitos - adiadosN} sem mexer · vistos ${vistos} de ${lista.length}`);
     setAberto(false); router.refresh();
   };
   const mudar = useCallback((i: number) => { setAtual(i); setAdiando(false); }, []);
