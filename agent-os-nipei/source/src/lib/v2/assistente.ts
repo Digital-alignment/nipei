@@ -570,7 +570,7 @@ export function validar(me: Me, nome: string, a: Record<string, unknown>): AcaoP
     return { tipo: "registrar_conversa", pessoa: p.id, texto, proximo: proximo || undefined, resumo: `Conversa com ${primeiro(p.name)}`, detalhe: proximo ? `${texto}\nPróximo passo: ${proximo}` : texto };
   }
   if (nome === "nota_projeto") {
-    const pr = acharProjeto(s(a.projeto)), texto = s(a.texto).slice(0, 500);
+    const pr = acharProjeto(s(a.projeto)), texto = s(a.texto).slice(0, 4000);
     if (!pr || !texto) return { erro: "projeto ou texto inválido" };
     if (!(me.gestao || pr.equipes.some((e) => me.coordena.includes(e)))) return { erro: "sem permissão nesse projeto" };
     return { tipo: "nota_projeto", projeto: pr.id, texto, resumo: `Atualização em ${pr.nome}`, detalhe: texto };

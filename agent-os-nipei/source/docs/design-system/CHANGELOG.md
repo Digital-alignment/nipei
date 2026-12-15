@@ -2,6 +2,10 @@
 
 Mudanças na implementação do design system (`DESIGN-SYSTEM.md`) na v2 do Nipëi OS. Decisões de desenho ficam em `DECISOES.md`.
 
+## 2026-12-15 — Atualizações do projeto: texto longo, editar e excluir (10.21)
+
+Pedido da equipe (Projeto "Modificações no OS"). O campo de nova atualização virou `Campo tipo="area"` com até 4.000 caracteres (antes 500, numa linha só) e as quebras de linha são mantidas. Cada atualização na `LinhaDoTempo` ganha `acoes`: **Editar** (`<details>` com o texto num `Campo` área + Salvar) e **Excluir** (`ConfirmarBotao`), para o autor (também quando escreveu pelo Pinu ou por um app de IA) e para a gestão. Nada muda se a linha foi alterada por outra pessoa enquanto se editava. O Pinu (`nota_projeto`) também aceita 4.000 caracteres.
+
 ## 2026-12-01 — Skills para baixar (10.27)
 
 Conexões → Skills: "Baixar todas (.zip)" no topo e "Baixar esta skill (.zip)" dentro de cada uma (`Botao download`), além do Copiar. Cada skill vira uma pasta `nipei-<nome>/SKILL.md` no formato de Agent Skills (front matter `name` em kebab-case + `description`), que o Gemini (Upload skill → pasta) e o Claude (Upload skill → .zip) aceitam. Rota `/conectar/skills` (`?id=` = uma), só com sessão; o zip é gerado na hora (`lib/v2/skillsArquivo.ts`, sem dependência nova).

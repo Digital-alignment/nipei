@@ -150,7 +150,7 @@ export function getProjetos(): Projeto[] {
     status: ((PROJETO_ESTADOS as readonly string[]).includes(s(fm.status)) ? s(fm.status) : "ativo") as Projeto["status"],
     lider: s(fm.lider), inicio: s(fm.inicio), fim: s(fm.fim), privado: fm.privado === true,
     sobre: Object.fromEntries(PROJETO_SOBRE.map(([k, titulo]) => [k, secaoNota(body, titulo)])) as Projeto["sobre"],
-    atualizacoes: (body.match(/## Atualizações\r?\n([\s\S]*?)(?=\r?\n## |$)/)?.[1] ?? "").split(/\r?\n/).filter((l) => l.startsWith("- ")).map((l) => l.slice(2)),
+    atualizacoes: (body.match(/## Atualizações\r?\n([\s\S]*?)(?=\r?\n## |$)/)?.[1] ?? "").split(/\r?\n/).filter((l) => l.startsWith("- ")).map((l) => decodificarAtualizacao(l.slice(2))),
   }));
 }
 
@@ -666,15 +666,44 @@ export function salvarProjeto(input: { id?: string; nome: string; descricao: str
   return atual.id;
 }
 
+// An update is one markdown list line; line breaks inside it are kept as a literal "\\n" (Obsidian shows it on one line).
+const codificarAtualizacao = (texto: string) => texto.trim().split(/\r?\n/).map((l) => l.replace(/[ \t]+/g, " ").trim()).join("\\n").replace(/(\\n){3,}/g, "\\n\\n");
+export const decodificarAtualizacao = (x: string) => x.replace(/\\n/g, "\n");
+export const LIMITE_ATUALIZACAO = 4000;
+
 /** K4: news line at the top of the project's "## Atualizações" section (created if missing). */
 export function anotarProjeto(projetoId: string, texto: string, quem: string) {
   const note = readDir("Projetos").find(({ fm }) => s(fm.id) === projetoId);
   if (!note) throw new Error("Projeto não encontrado");
   const full = path.join(vault(), note.file);
-  const linha = `- ${today()} · ${quem} · ${texto.replace(/\s+/g, " ").trim()}`;
+  const linha = `- ${today()} · ${quem} · ${codificarAtualizacao(texto)}`;
   let t = fs.readFileSync(full, "utf-8");
   t = /\n## Atualizações\r?\n/.test(t) ? t.replace(/(\n## Atualizações\r?\n)/, `$1${linha}\n`) : `${t.trimEnd()}\n\n## Atualizações\n${linha}\n`;
   fs.writeFileSync(full, setFrontmatter(t, { updated_at: new Date().toISOString() }), "utf-8");
+  requestSync(vault());
+}
+
+/** Edits (texto) or deletes (null) the update at `indice` of "## Atualizações", only if it still is `original`
+ *  (what the person saw): a line someone changed or added in the meantime is never touched. Keeps date and author. */
+export function mudarAtualizacaoProjeto(projetoId: string, indice: number, original: string, texto: string | null) {
+  const note = readDir("Projetos").find(({ fm }) => s(fm.id) === projetoId);
+  if (!note) throw new Error("Projeto não encontrado");
+  const full = path.join(vault(), note.file);
+  const linhas = fs.readFileSync(full, "utf-8").split("\n");
+  const ini = linhas.findIndex((l) => /^## Atualizações\r?$/.test(l));
+  if (ini < 0) throw new Error("Atualização não encontrada");
+  let n = -1, alvo = -1;
+  for (let k = ini + 1; k < linhas.length && !linhas[k].startsWith("## "); k++) {
+    if (linhas[k].startsWith("- ") && ++n === indice) { alvo = k; break; }
+  }
+  const atual = alvo >= 0 ? decodificarAtualizacao(linhas[alvo].replace(/\r$/, "").slice(2)) : "";
+  if (alvo < 0 || atual !== original) throw new Error("Esta atualização mudou enquanto você editava; abra o projeto de novo.");
+  if (texto === null) linhas.splice(alvo, 1);
+  else {
+    const m = atual.match(/^(\d{4}-\d{2}-\d{2}\s*·\s*[^·]+?\s*·\s*)/);
+    linhas[alvo] = `- ${m ? m[1] : ""}${codificarAtualizacao(texto)}`;
+  }
+  fs.writeFileSync(full, setFrontmatter(linhas.join("\n"), { updated_at: new Date().toISOString() }), "utf-8");
   requestSync(vault());
 }
 

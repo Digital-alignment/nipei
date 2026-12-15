@@ -2095,10 +2095,26 @@ export async function salvarAtaAction(form: FormData) {
 export async function anotarProjetoAction(form: FormData) {
   const me = await requireUser();
   const p = getProjetos().find((x) => x.id === String(form.get("projeto")));
-  const texto = String(form.get("texto") ?? "").trim().slice(0, 500);
+  const { anotarProjeto, LIMITE_ATUALIZACAO } = await import("@/lib/v2/data");
+  const texto = String(form.get("texto") ?? "").trim().slice(0, LIMITE_ATUALIZACAO);
   if (!p || !texto || !(me.gestao || p.equipes.some((e) => me.coordena.includes(e)))) return;
-  const { anotarProjeto } = await import("@/lib/v2/data");
   anotarProjeto(p.id, texto, actorName(me));
+  revalidatePath(`/projetos/${p.id}`);
+}
+
+/** Edit or delete a project update: its author (also when written "via" the Pinu or an AI app) or gestão. */
+export async function mudarAtualizacaoAction(form: FormData) {
+  const me = await requireUser();
+  const p = getProjetos().find((x) => x.id === String(form.get("projeto")));
+  const indice = Number(form.get("indice")), original = String(form.get("original") ?? "");
+  if (!p || !Number.isInteger(indice) || indice < 0 || p.atualizacoes[indice] !== original) return;
+  const autor = original.match(/^\d{4}-\d{2}-\d{2}\s*·\s*([^·]+?)\s*·/)?.[1] ?? "";
+  if (!(me.gestao || (autor && autor.replace(/\s*\(.*\)$/, "") === actorName(me)))) return;
+  const { mudarAtualizacaoProjeto, LIMITE_ATUALIZACAO } = await import("@/lib/v2/data");
+  const excluir = form.get("excluir") === "1";
+  const texto = String(form.get("texto") ?? "").trim().slice(0, LIMITE_ATUALIZACAO);
+  if (!excluir && !texto) return;
+  mudarAtualizacaoProjeto(p.id, indice, original, excluir ? null : texto);
   revalidatePath(`/projetos/${p.id}`);
 }
 

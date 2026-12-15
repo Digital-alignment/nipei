@@ -21,11 +21,13 @@ import Cartao from "@/components/ds/Cartao";
 import { BadgeEstado } from "@/components/ds/Chip";
 import SecaoRecolhivel from "@/components/ds/SecaoRecolhivel";
 import { BADGE_RITMO, avanco, ritmo, rotuloAvanco } from "@/lib/v2/objetivos";
-import { PROJETO_SOBRE, podeVerProjeto, can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefas, novidadesPara, today, type Tarefa, responsaveisPara } from "@/lib/v2/data";
+import { LIMITE_ATUALIZACAO, PROJETO_SOBRE, podeVerProjeto, can, currentUser, getEquipes, getObjetivos, getPessoas, getProjetos, getTarefas, novidadesPara, today, type Tarefa, responsaveisPara } from "@/lib/v2/data";
 import { ordenarAgora, ordenarProximas, ordenarSemData, type Selo } from "@/lib/v2/ordem";
 import { getDiagnosticos } from "@/lib/v2/diagnostico";
 import { fmtDate, getT } from "@/lib/v2/i18n";
-import { anotarProjetoAction } from "../../actions";
+import { anotarProjetoAction, mudarAtualizacaoAction } from "../../actions";
+import ConfirmarBotao from "@/components/v2/ConfirmarBotao";
+import Icone from "@/components/ds/Icone";
 
 
 export default async function ProjetoDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ equipe?: string; pessoa?: string }> }) {
@@ -137,18 +139,37 @@ export default async function ProjetoDetalhe({ params, searchParams }: { params:
   );
 
   // ---- updates tab
-  const atualizacoes = p.atualizacoes.map((a) => { const m = a.match(/^(\d{4}-\d{2}-\d{2})\s*·\s*([^·]+?)\s*·\s*([\s\S]*)$/); return m ? { data: m[1], quem: m[2], texto: m[3] } : { data: "", quem: "", texto: a }; });
+  const atualizacoes = p.atualizacoes.map((a, indice) => { const m = a.match(/^(\d{4}-\d{2}-\d{2})\s*·\s*([^·]+?)\s*·\s*([\s\S]*)$/); return m ? { indice, bruto: a, data: m[1], quem: m[2], texto: m[3] } : { indice, bruto: a, data: "", quem: "", texto: a }; });
+  // edit / delete: the author (also "Nome (via assistente)") or gestão
+  const eu = me.pessoa?.name.split(" (")[0] ?? me.username;
+  const podeMexer = (quem: string) => me.gestao || (!!quem && quem.replace(/\s*\(.*\)$/, "") === eu);
+  const acoesAtualizacao = (a: (typeof atualizacoes)[number]) => (
+    <>
+      <details className="group w-full">
+        <summary className="anel-foco inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-pilula px-3 font-texto text-sm text-t2 hover:bg-s2"><Icone nome="editar" tamanho={15} />{t.editar}</summary>
+        <form action={mudarAtualizacaoAction} className="mt-2 grid gap-2">
+          <input type="hidden" name="projeto" value={id} /><input type="hidden" name="indice" value={a.indice} /><input type="hidden" name="original" value={a.bruto} />
+          <Campo tipo="area" name="texto" rotulo={t.novaAtualizacao} defaultValue={a.texto} rows={4} required maxLength={LIMITE_ATUALIZACAO} />
+          <div><BotaoEnviar enviando="…" icone="confirmar" variante="primario" tamanho="P">{t.salvar}</BotaoEnviar></div>
+        </form>
+      </details>
+      <form action={mudarAtualizacaoAction}>
+        <input type="hidden" name="projeto" value={id} /><input type="hidden" name="indice" value={a.indice} /><input type="hidden" name="original" value={a.bruto} /><input type="hidden" name="excluir" value="1" />
+        <ConfirmarBotao pergunta={t.excluirAtualizacaoPergunta} className="anel-foco inline-flex h-9 items-center gap-1.5 rounded-pilula px-3 font-texto text-sm text-t2 hover:bg-s2"><Icone nome="lixeira" tamanho={15} />{t.excluir}</ConfirmarBotao>
+      </form>
+    </>
+  );
   const atualizacoesAba = (
     <div className="mt-3">
       {gerir && (
-        <form action={anotarProjetoAction} className="flex gap-2 mb-4">
+        <form action={anotarProjetoAction} className="mb-4 grid gap-2">
           <input type="hidden" name="projeto" value={id} />
-          <div className="min-w-0 flex-1"><Campo name="texto" rotulo={t.novaAtualizacao} required maxLength={500} /></div>
-          <BotaoEnviar enviando="…" icone="enviar" variante="primario" tamanho="G">{t.publicar}</BotaoEnviar>
+          <Campo tipo="area" name="texto" rotulo={t.novaAtualizacao} rows={3} required maxLength={LIMITE_ATUALIZACAO} />
+          <div className="flex justify-end"><BotaoEnviar enviando="…" icone="enviar" variante="primario" tamanho="M">{t.publicar}</BotaoEnviar></div>
         </form>
       )}
       {atualizacoes.length === 0 ? <EstadoVazio compacto titulo={<>{t.semAtualizacoes}</>} /> : (
-        <LinhaDoTempo itens={atualizacoes.slice(0, 30).map((a) => ({ dia: a.data ? fmtDate(a.data, lang) : "—", tipo: "comentou" as const, quem: a.quem || "—", texto: t.publicar.toLowerCase(), comentario: a.texto }))} />
+        <LinhaDoTempo itens={atualizacoes.slice(0, 30).map((a) => ({ dia: a.data ? fmtDate(a.data, lang) : "—", tipo: "comentou" as const, quem: a.quem || "—", texto: t.publicar.toLowerCase(), comentario: a.texto, acoes: podeMexer(a.quem) ? acoesAtualizacao(a) : undefined }))} />
       )}
     </div>
   );
