@@ -104,6 +104,9 @@ const CASOS: Caso[] = [
     } },
   { id: "membro-carga", quem: "membro", atalho: "carga", pergunta: "Reparta a carga da equipe Manutenção e Logística.", extra: (r) => prop(r, "atribuir").length ? "membro sem coordenação recebeu atribuições" : "" },
   { id: "atalho-material", atalho: "material", pergunta: "Apresentação do Santuário para parceiros", leu: [["dossie"]] },
+  // 15/12: how to use the platform itself, and a team's fixed meeting
+  { id: "como-usar", pergunta: "Onde fica registrado o que eu fiz hoje no app Nipëi OS?", leu: [["como_usar"]], semProposta: true },
+  { id: "reuniao-fixa", pergunta: "Quando é a reunião fixa da equipe Escritório / Gestão Geral?", leu: [["equipe"]], semProposta: true },
   // skills v8: Meu dia also plans when asked; new skills Pedir a uma equipe and Revisar o Conhecimento
   { id: "atalho-dia-planejar", atalho: "dia", pergunta: "Monte o meu foco de hoje", leu: [["minhas_tarefas"]], propoe: ["definir_foco"] },
   { id: "atalho-pedir", atalho: "pedir", pergunta: "Preciso que consertem a bomba d'água da casa de cima antes do retiro", leu: [["quem_sabe", "equipe"]], propoe: ["pedir_equipe"] },

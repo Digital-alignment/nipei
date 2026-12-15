@@ -2,6 +2,10 @@
 
 Mudanças na implementação do design system (`DESIGN-SYSTEM.md`) na v2 do Nipëi OS. Decisões de desenho ficam em `DECISOES.md`.
 
+## 2026-12-15 — Pinu: ajuda da plataforma, reunião fixa e Missão sem erro
+
+Sem mudança visual. O Pinu e os apps de IA ganharam a ferramenta `como_usar` (`lib/v2/ajudaNipei.ts`: um texto curto por tela — entrar, perfil, conexões, Hoje/Radar, registro do que foi feito, tarefas, agenda, equipes, projetos, Conhecimento, Acervo, Pinu/WhatsApp, Finanças — escolhido pelas palavras da pergunta), porque perguntas como "onde fica registrado o que fiz hoje?" ficavam sem resposta. A ferramenta `equipe` passou a dizer a reunião fixa (ou que não há). `missao_semana` sem missão ativa responde normalmente em vez de erro. Set de teste: 39/39.
+
 ## 2026-12-15 — Atualizações do projeto: texto longo, editar e excluir (10.21)
 
 Pedido da equipe (Projeto "Modificações no OS"). O campo de nova atualização virou `Campo tipo="area"` com até 4.000 caracteres (antes 500, numa linha só) e as quebras de linha são mantidas. Cada atualização na `LinhaDoTempo` ganha `acoes`: **Editar** (`<details>` com o texto num `Campo` área + Salvar) e **Excluir** (`ConfirmarBotao`), para o autor (também quando escreveu pelo Pinu ou por um app de IA) e para a gestão. Nada muda se a linha foi alterada por outra pessoa enquanto se editava. O Pinu (`nota_projeto`) também aceita 4.000 caracteres.
